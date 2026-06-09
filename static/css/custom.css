@@ -1,0 +1,13 @@
+.errorlist{
+    text-align: right;
+    color: #830000;
+}
+
+a{
+    text-decoration: none !important;
+}
+
+del{
+    color: #b2b2b2;
+    margin-right: 10px;
+}

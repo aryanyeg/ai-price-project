@@ -1,0 +1,33 @@
+# Byte-compiled / optimized / DLL files
+__pycache__/
+*.py[cod]
+*$py.class
+
+# Local Virtual Environments
+.venv/
+venv/
+env/
+
+# Databases
+db.sqlite3
+*.db
+*.sqlite3
+
+# Environment Configurations
+.env
+*.env
+
+# Playwright Profiles, Session Caches, and Cookies
+playwright_profile/
+cookies/
+torob_cookies.json
+.mypy_cache/
+
+# User Media & Logs
+media/
+logs/
+*.log
+
+# IDE configurations
+.idea/
+.vscode/

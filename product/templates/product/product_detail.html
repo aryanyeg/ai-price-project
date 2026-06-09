@@ -1,0 +1,413 @@
+{% extends 'shared/base.html' %}
+{% load thumbnail %}
+{% load poll_extras %}
+{% load static %}
+
+{% block title %}{{ product.name }}{% endblock %}
+
+{% block app_content %}
+
+    <!-- ============================================= -->
+    <!--     CUSTOM STYLES: ADMIN & CYBERPUNK AI       -->
+    <!-- ============================================= -->
+    <style>
+        /* --- 1. Admin Price Alert Styles (Existing) --- */
+        .admin-price-alert {
+            position: fixed; top: -100px; left: 0; width: 100%; z-index: 9999;
+            box-shadow: 0 4px 20px rgba(0,0,0,0.15); padding: 15px 20px;
+            display: flex; align-items: center; justify-content: center; gap: 20px;
+            font-family: 'Vazirmatn', sans-serif; transition: top 0.5s cubic-bezier(0.175, 0.885, 0.32, 1.275);
+            direction: rtl;
+        }
+        .alert-danger-mode { background: linear-gradient(90deg, #fff5f5 0%, #ffe3e3 100%); border-bottom: 3px solid #ff4d4d; color: #c00; }
+        .alert-warning-mode { background: linear-gradient(90deg, #fffbf0 0%, #fff4d6 100%); border-bottom: 3px solid #ffb700; color: #b35900; }
+        .alert-content { display: flex; align-items: center; gap: 15px; flex-wrap: wrap; justify-content: center; }
+        .alert-msg { font-weight: 800; font-size: 16px; }
+        .alert-info { font-size: 13px; opacity: 0.85; }
+        .alert-btn { padding: 8px 18px; border-radius: 8px; text-decoration: none !important; font-weight: 700; font-size: 13px; cursor: pointer; transition: all 0.2s; border: none; display: inline-flex; align-items: center; justify-content: center; }
+        .btn-edit { background: #222; color: #fff !important; box-shadow: 0 4px 10px rgba(0,0,0,0.2); }
+        .btn-edit:hover { background: #000; transform: translateY(-2px); }
+        .btn-thanks { background: transparent; border: 1px solid rgba(0,0,0,0.1); color: inherit !important; }
+        .btn-thanks:hover { background: rgba(0,0,0,0.05); }
+
+        /* --- 2. Cyberpunk AI Review Styles (New) --- */
+        .cyberpunk-wrapper {
+            margin-bottom: 40px;
+            direction: rtl;
+            filter: drop-shadow(0px 0px 5px rgba(176, 38, 255, 0.3));
+        }
+
+        .cyberpunk-summary {
+            background: #09090b; /* Very Dark Grey */
+            color: #e0e0e0;
+            position: relative;
+            padding: 25px;
+            /* Angled corners (Cyberpunk shape) */
+            clip-path: polygon(
+                20px 0, 100% 0,
+                100% calc(100% - 20px),
+                calc(100% - 20px) 100%,
+                0 100%,
+                0 20px
+            );
+            border-right: 4px solid #b026ff; /* Neon Purple Accent */
+            border-left: 1px solid rgba(176, 38, 255, 0.2);
+            overflow: hidden;
+        }
+
+        /* Scanline Overlay Effect */
+        .cyberpunk-scanlines {
+            position: absolute; top: 0; left: 0; width: 100%; height: 100%;
+            background: linear-gradient(to bottom, rgba(255,255,255,0), rgba(255,255,255,0) 50%, rgba(0,0,0,0.1) 50%, rgba(0,0,0,0.1));
+            background-size: 100% 4px;
+            pointer-events: none;
+            z-index: 1;
+            opacity: 0.3;
+        }
+
+        .cyberpunk-header {
+            display: flex; align-items: center; gap: 15px;
+            border-bottom: 1px solid rgba(176, 38, 255, 0.4);
+            padding-bottom: 15px; margin-bottom: 15px;
+            position: relative; z-index: 2;
+        }
+
+        .cp-icon { font-size: 28px; animation: pulse-glow 2s infinite; }
+        .cp-title {
+            font-family: 'Vazirmatn', sans-serif;
+            font-weight: 900; font-size: 20px;
+            color: #d69dff; text-transform: uppercase; letter-spacing: 1px;
+            text-shadow: 0 0 8px rgba(176, 38, 255, 0.6);
+        }
+        .cp-badge {
+            background: #b026ff; color: #000; font-weight: bold;
+            font-size: 10px; padding: 2px 8px; border-radius: 2px;
+            margin-right: auto;
+        }
+
+        .cyberpunk-text {
+            font-family: 'Vazirmatn', sans-serif;
+            font-size: 15px; line-height: 1.8; color: #dcdcdc;
+            text-align: justify; position: relative; z-index: 2;
+        }
+
+        @keyframes pulse-glow {
+            0% { text-shadow: 0 0 5px #b026ff; transform: scale(1); }
+            50% { text-shadow: 0 0 20px #b026ff; transform: scale(1.1); }
+            100% { text-shadow: 0 0 5px #b026ff; transform: scale(1); }
+        }
+
+        /* Comment Form Styles */
+        .comment-form-group { margin-bottom: 15px; }
+        .comment-form-group label { display: block; margin-bottom: 5px; font-weight: bold; }
+        .comment-form-control {
+            width: 100%; padding: 10px; border: 1px solid #ddd;
+            border-radius: 5px; background: #fafafa;
+        }
+        .comment-form-control:focus { border-color: #c96; outline: none; background: #fff; }
+    </style>
+
+    {# ============== START: ADMIN PRICE ALERT POPUP ============== #}
+    {% if price_analysis %}
+    <div id="priceAlertPopup" class="admin-price-alert {% if price_analysis.is_danger %}alert-danger-mode{% else %}alert-warning-mode{% endif %}">
+        <div class="alert-content">
+            <div style="font-size: 24px;">
+                {% if price_analysis.is_danger %}⚠️{% else %}📈{% endif %}
+            </div>
+            <div>
+                <div class="alert-msg">{{ price_analysis.msg }}</div>
+                <div class="alert-info">
+                    قیمت شما: {{ price_analysis.your_price|truncatechars:9 }} | بازار: {{ price_analysis.market_price|truncatechars:9 }}
+                    <span dir="ltr">({{ price_analysis.diff_pct }}%)</span>
+                </div>
+            </div>
+        </div>
+        <div class="alert-content">
+            <a href="{{ price_analysis.admin_url }}" target="_blank" class="alert-btn btn-edit">
+                 ویرایش محصول
+            </a>
+            <button onclick="closePriceAlert()" class="alert-btn btn-thanks">
+                متوجه شدم (بستن)
+            </button>
+        </div>
+    </div>
+    <script>
+        window.addEventListener('DOMContentLoaded', () => {
+            setTimeout(() => {
+                document.getElementById('priceAlertPopup').style.top = '0';
+            }, 500);
+        });
+        function closePriceAlert() {
+            document.getElementById('priceAlertPopup').style.top = '-200px';
+        }
+    </script>
+    {% endif %}
+    {# ============== END: ADMIN PRICE ALERT POPUP ============== #}
+
+
+    <main class="main">
+        <nav aria-label="breadcrumb" class="breadcrumb-nav border-0 mb-0">
+            <div class="container d-flex align-items-center">
+                <ol class="breadcrumb">
+                    <li class="breadcrumb-item"><a href="/">صفحه اصلی</a></li>
+                    <li class="breadcrumb-item"><a href="{% url 'product_list_url' %}">فروشگاه</a></li>
+                    {% for cat in product.category.all|slice:":1" %}
+                         <li class="breadcrumb-item"><a href="{{ cat.get_absolute_url }}">{{ cat.name }}</a></li>
+                    {% endfor %}
+                    <li class="breadcrumb-item active" aria-current="page">{{ product.name }}</li>
+                </ol>
+            </div>
+        </nav>
+
+        <div class="page-content">
+            <div class="container">
+                <div class="product-details-top">
+                    <div class="row">
+                        <div class="col-md-6">
+                            <div class="product-gallery product-gallery-vertical">
+                                <div class="row">
+                                    <figure class="product-main-image">
+                                        {% thumbnail product.image "458x458" quality=90 crop="center" as im %}
+                                            <img id="product-zoom" src="{{ im.url }}" class="product-image"
+                                                 alt="{{ product.name }}" data-zoom-image="{{ im.url }}">
+                                        {% endthumbnail %}
+
+                                        <a href="#" id="btn-product-gallery" class="btn-product-gallery">
+                                            <i class="icon-arrows"></i>
+                                        </a>
+                                    </figure>
+
+                                    <!-- Static Placeholders for Gallery (Since model only has 1 image field) -->
+                                    <div id="product-zoom-gallery" class="product-image-gallery">
+                                        {% thumbnail product.image "100x100" quality=60 crop="center" as thumb %}
+                                        <a class="product-gallery-item active" href="#" data-image="{{ thumb.url }}" data-zoom-image="{{ thumb.url }}">
+                                            <img src="{{ thumb.url }}" alt="{{ product.name }}">
+                                        </a>
+                                        {% endthumbnail %}
+                                        <!-- Add more static logic here if you add a Gallery model later -->
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+
+                        <div class="col-md-6">
+                            <div class="product-details">
+                                <h1 class="product-title">{{ product.name }}</h1>
+
+                                <div class="ratings-container">
+                                    <div class="ratings">
+                                        <!-- Dynamic Rating Width Calculation (Optional: Calculate average in view) -->
+                                        <div class="ratings-val" style="width: 80%;"></div>
+                                    </div>
+                                    <a class="ratings-text" href="#product-review-link" id="review-link">( {{ comments_count }} نظر )</a>
+                                </div>
+
+                                <div class="product-price">
+                                    {{ product.price | get_separator_price }} تومان
+                                </div>
+
+                                <div class="product-content">
+                                    <p>{{ product.short_description | safe }}</p>
+                                </div>
+
+                                <!-- Meta Info -->
+                                <div class="product-details-footer">
+                                    <div class="product-cat text-center">
+                                        <span>دسته بندی : </span>
+                                        {% for cat in product.category.all %}
+                                            <a href="{{ cat.get_absolute_url }}">{{ cat.name }}</a>{% if not forloop.last %}، {% endif %}
+                                        {% endfor %}
+                                    </div>
+
+                                    {% if product.brand.exists %}
+                                    <div class="product-cat text-center mt-2">
+                                        <span>برند : </span>
+                                        {% for brand in product.brand.all %}
+                                            <a href="{{ brand.get_absolute_url }}">{{ brand.name }}</a>{% if not forloop.last %}، {% endif %}
+                                        {% endfor %}
+                                    </div>
+                                    {% endif %}
+                                </div>
+
+                                <div class="product-details-action">
+                                    <a onclick="addToOrder({{ product.id }})" style="cursor:pointer"
+                                       class="btn-product btn-cart"><span>افزودن به سبد خرید</span></a>
+
+                                    <div class="details-action-wrapper">
+                                        <a href="#" class="btn-product btn-wishlist" title="لیست علاقه مندی"><span>افزودن به علاقه مندی</span></a>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="product-details-tab">
+                    <ul class="nav nav-pills justify-content-center" role="tablist">
+                        <li class="nav-item">
+                            <a class="nav-link active" id="product-desc-link" data-toggle="tab"
+                               href="#product-desc-tab" role="tab" aria-controls="product-desc-tab"
+                               aria-selected="true">توضیحات</a>
+                        </li>
+                        <li class="nav-item">
+                            <a class="nav-link" id="product-review-link" data-toggle="tab"
+                               href="#product-review-tab" role="tab" aria-controls="product-review-tab"
+                               aria-selected="false">نظرات ({{ comments_count }})</a>
+                        </li>
+                    </ul>
+
+                    <div class="tab-content">
+                        <!-- Description Tab -->
+                        <div class="tab-pane fade show active" id="product-desc-tab" role="tabpanel"
+                             aria-labelledby="product-desc-link">
+                            <div class="product-desc-content">
+                                <h3>اطلاعات محصول</h3>
+                                {{ product.description | safe }}
+                            </div>
+                        </div>
+
+                        <!-- Review Tab (Completely Rewritten) -->
+                        <div class="tab-pane fade" id="product-review-tab" role="tabpanel"
+                             aria-labelledby="product-review-link">
+                            <div class="reviews">
+
+                                <!-- ============================== -->
+                                <!--      AI SUMMARY DISPLAY        -->
+                                <!-- ============================== -->
+                                {% if ai_summary %}
+                                <div class="cyberpunk-wrapper">
+                                    <div class="cyberpunk-summary">
+                                        <div class="cyberpunk-scanlines"></div>
+
+                                        <div class="cyberpunk-header">
+                                            <span class="cp-icon">🤖</span>
+                                            <span class="cp-title">آنالیز هوشمند نظرات</span>
+                                            <span class="cp-badge">AI GENERATED</span>
+                                        </div>
+
+                                        <div class="cyberpunk-text">
+                                            {{ ai_summary|linebreaksbr }}
+                                        </div>
+                                    </div>
+                                </div>
+                                {% endif %}
+                                <!-- ============================== -->
+
+                                <h3>نظرات کاربران ({{ comments_count }})</h3>
+
+                                {% for comment in comments %}
+                                <div class="review">
+                                    <div class="row no-gutters">
+                                        <div class="col-auto">
+                                            <h4><a href="#">{{ comment.user.get_full_name|default:comment.user.username }}</a></h4>
+                                            <div class="ratings-container">
+                                                <div class="ratings">
+                                                    <!-- score is 1-5, width is percentage -->
+                                                    <div class="ratings-val" style="width: {% widthratio comment.score 1 20 %}%;"></div>
+                                                </div>
+                                            </div>
+                                            <span class="review-date">{{ comment.create_date|date:"d F Y" }}</span>
+                                        </div>
+                                        <div class="col-12">
+                                            <div class="review-content">
+                                                <p>{{ comment.message }}</p>
+                                            </div>
+                                        </div>
+                                    </div>
+                                </div>
+                                {% empty %}
+                                    <div class="alert alert-light text-center">
+                                        هنوز نظری برای این محصول ثبت نشده است.
+                                    </div>
+                                {% endfor %}
+
+                                <hr class="mt-4 mb-4">
+
+                                <!-- Comment Submission Form -->
+                                <div class="reply">
+                                    <div class="title-wrapper text-right">
+                                        <h3 class="title title-simple text-right text-normal">افزودن نظر جدید</h3>
+                                    </div>
+
+                                    {% if request.user.is_authenticated %}
+                                        <form action="" method="post">
+                                            {% csrf_token %}
+                                            <div class="row">
+                                                <div class="col-md-4">
+                                                    <div class="comment-form-group">
+                                                        <label>امتیاز شما (۱ تا ۵):</label>
+                                                        {{ comment_form.score }}
+                                                    </div>
+                                                </div>
+                                                <div class="col-md-12">
+                                                    <div class="comment-form-group">
+                                                        <label>نظر شما:</label>
+                                                        {{ comment_form.message }}
+                                                    </div>
+                                                </div>
+                                            </div>
+                                            <div class="text-right">
+                                                <button type="submit" class="btn btn-primary btn-minwidth-sm">
+                                                    <span>ثبت نظر</span>
+                                                    <i class="icon-long-arrow-left"></i>
+                                                </button>
+                                            </div>
+                                        </form>
+                                    {% else %}
+                                        <div class="alert alert-warning">
+                                            برای ثبت نظر، لطفا ابتدا <a href="/login" style="font-weight: bold; text-decoration: underline;">وارد حساب کاربری خود شوید</a>.
+                                        </div>
+                                    {% endif %}
+                                </div>
+                            </div>
+                        </div><!-- .End .tab-pane -->
+                    </div><!-- End .tab-content -->
+                </div><!-- End .product-details-tab -->
+
+                <!-- Related Products Section (Static Placeholder based on your original request) -->
+                <h2 class="title text-center mb-4">محصولاتی که شاید بپسندید</h2>
+                <div class="owl-carousel owl-simple carousel-equal-height carousel-with-shadow" data-toggle="owl"
+                     data-owl-options='{
+                            "nav": false, "dots": true, "margin": 20, "loop": false, "rtl": true,
+                            "responsive": {
+                                "0": { "items":1 }, "480": { "items":2 }, "768": { "items":3 },
+                                "992": { "items":4 }, "1200": { "items":4, "nav": true, "dots": false }
+                            }
+                        }'>
+
+                    <!-- You can loop through real related products here if passed from view -->
+                    <!-- For now, keeping your static example structure -->
+                    <div class="product product-7 text-center">
+                        <figure class="product-media">
+                            <a href="#">
+                                <img src="../../../static/images/products/product-4.jpg" alt="محصول" class="product-image">
+                            </a>
+                            <div class="product-action">
+                                <a href="#" class="btn-product btn-cart"><span>افزودن به سبد خرید</span></a>
+                            </div>
+                        </figure>
+                        <div class="product-body">
+                            <h3 class="product-title text-center"><a href="#">محصول پیشنهادی ۱</a></h3>
+                            <div class="product-price">۶۰,۰۰۰ تومان</div>
+                        </div>
+                    </div>
+
+                    <div class="product product-7 text-center">
+                        <figure class="product-media">
+                            <a href="#">
+                                <img src="../../../static/images/products/product-7.jpg" alt="محصول" class="product-image">
+                            </a>
+                            <div class="product-action">
+                                <a href="#" class="btn-product btn-cart"><span>افزودن به سبد خرید</span></a>
+                            </div>
+                        </figure>
+                        <div class="product-body">
+                            <h3 class="product-title text-center"><a href="#">محصول پیشنهادی ۲</a></h3>
+                            <div class="product-price">۷۶,۰۰۰ تومان</div>
+                        </div>
+                    </div>
+                </div><!-- End .owl-carousel -->
+            </div><!-- End .container -->
+        </div><!-- End .page-content -->
+    </main>
+{% endblock %}

@@ -1,0 +1,390 @@
+{% extends 'shared/base.html' %}
+{% load poll_extras %}
+{% load static %}
+{% block title %}{{ object.title }}{% endblock %}
+{% block app_content %}
+    <main class="main">
+        <div class="page-header text-center" style="background-image: url('../../../static/images/page-header-bg.jpg')">
+            <div class="container">
+                <h1 class="page-title">پیش فرض با سایدبار<span>پست تکی</span></h1>
+            </div><!-- End .container -->
+        </div><!-- End .page-header -->
+        <nav aria-label="breadcrumb" class="breadcrumb-nav mb-3">
+            <div class="container">
+                <ol class="breadcrumb">
+                    <li class="breadcrumb-item"><a href="index-1.html">خانه</a></li>
+                    <li class="breadcrumb-item"><a href="#">اخبار</a></li>
+                    <li class="breadcrumb-item active" aria-current="page">پست تکی پیش فرض با سایدبار</li>
+                </ol>
+            </div><!-- End .container -->
+        </nav><!-- End .breadcrumb-nav -->
+
+        <div class="page-content">
+            <div class="container">
+                <div class="row">
+                    <div class="col-lg-9">
+                        <article class="entry single-entry">
+                            <figure class="entry-media">
+                                <img src="{{ blog.image.url }}" alt="{{ blog.title }}">
+                            </figure>
+                            <div class="entry-body">
+                                <div class="entry-meta">
+                                        <span class="entry-author">
+                                            نویسنده : <a href="#">{{ blog.author }}</a>
+                                        </span>
+                                    <span class="meta-separator">|</span>
+                                    <a href="#">{{ blog.create_date | get_persian_date }}</a>
+                                    <span class="meta-separator">|</span>
+                                    <a href="#">2 دیدگاه</a>
+                                </div>
+                                <h2 class="entry-title">
+                                    {{ blog.title }}
+                                </h2>
+                                <div class="entry-cats">
+                                    <a href="#">سبک زندگی</a>،
+                                    <a href="#">فروشگاه</a>
+                                </div>
+                                <div class="entry-content editor-content">
+                                    {{ blog.description }}
+                                </div>
+                                <div class="entry-footer row no-gutters flex-column flex-md-row">
+                                    <div class="col-md">
+                                        <div class="entry-tags">
+                                            <span>برچسب : </span> <a href="#">عکاسی</a> <a href="#">استایل</a>
+                                        </div>
+                                    </div>
+                                    <div class="col-md-auto mt-2 mt-md-0">
+                                        <div class="social-icons social-icons-color">
+                                            <span class="social-label">اشتراک گذاری این پست : </span>
+                                            <a href="#" class="social-icon social-facebook" title="فیسبوک"
+                                               target="_blank"><i class="icon-facebook-f"></i></a>
+                                            <a href="#" class="social-icon social-twitter" title="توییتر"
+                                               target="_blank"><i class="icon-twitter"></i></a>
+                                            <a href="#" class="social-icon social-pinterest" title="پینترست"
+                                               target="_blank"><i class="icon-pinterest"></i></a>
+                                            <a href="#" class="social-icon social-linkedin" title="لینکدین"
+                                               target="_blank"><i class="icon-linkedin"></i></a>
+                                        </div>
+                                    </div>
+                                </div>
+                            </div>
+                            <div class="entry-author-details">
+                                {% if blog.author.avatar %}
+                                    <figure class="author-media">
+                                        <a href="#">
+                                            <img src="{{ blog.author.avatar.url }}" alt="{{ blog.author }}">
+                                        </a>
+                                    </figure>
+                                {% else %}
+                                    <figure class="author-media">
+                                        <a href="#">
+                                            <img src="{% static 'images/default_avatar.png' %}" alt="default avatar">
+                                        </a>
+                                    </figure>
+                                {% endif %}
+                                <div class="author-body">
+                                    <div class="author-header row no-gutters flex-column flex-md-row">
+                                        <div class="col-12">
+                                            <h4><a href="#">{{ blog.author }}</a></h4>
+                                        </div>
+                                        <div class="col-auto mt-1 mt-md-0">
+                                            <a href="#" class="author-link">مشاهده همه پست های این نویسنده <i
+                                                    class="icon-long-arrow-left"></i></a>
+                                        </div>
+                                    </div>
+                                    <div class="author-content">
+                                        <p>{{ blog.author.biography }}</p>
+                                    </div>
+                                </div>
+                            </div>
+                        </article>
+
+                        <nav class="pager-nav" aria-label="Page navigation">
+                            <a class="pager-link pager-link-prev" href="#" aria-label="Previous" tabindex="-1">
+                                پست قبلی
+                                <span class="pager-link-title">لورم ایپسوم متن ساختگی با تولید سادگی</span>
+                            </a>
+
+                            <a class="pager-link pager-link-next" href="#" aria-label="Next" tabindex="-1">
+                                پست بعدی
+                                <span class="pager-link-title">لورم ایپسوم متن ساختگی</span>
+                            </a>
+                        </nav><!-- End .pager-nav -->
+
+                        <div class="related-posts">
+                            <h3 class="title">پست های مرتبط</h3><!-- End .title -->
+
+                            <div class="owl-carousel owl-simple owl-rtl owl-loaded owl-drag" data-toggle="owl"
+                                 data-owl-options="{
+                                        &quot;nav&quot;: false, 
+                                        &quot;dots&quot;: true,
+                                        &quot;margin&quot;: 20,
+                                        &quot;loop&quot;: false,
+                                        &quot;rtl&quot;: true, 
+                            &quot;responsive&quot;: {
+                                            &quot;0&quot;: {
+                                                &quot;items&quot;:1
+                                            },
+                                            &quot;480&quot;: {
+                                                &quot;items&quot;:2
+                                            },
+                                            &quot;768&quot;: {
+                                                &quot;items&quot;:3
+                                            }
+                                        }
+                                    }">
+                                <!-- End .entry -->
+
+                                <!-- End .entry -->
+
+                                <!-- End .entry -->
+
+                                <!-- End .entry -->
+                                <div class="owl-stage-outer">
+                                    <div class="owl-stage"
+                                         style="transform: translate3d(0px, 0px, 0px); transition: all; width: 1188px;">
+                                        {% for blog in related_blogs %}
+                                        	<div class="owl-item active" style="width: 277px; margin-left: 20px;">
+                                            <article class="entry entry-grid">
+                                                <figure class="entry-media">
+                                                    <a href="single.html">
+                                                        <img src="{{ blog.image.url }}"
+                                                             alt="توضیحات عکس">
+                                                    </a>
+                                                </figure><!-- End .entry-media -->
+
+                                                <div class="entry-body">
+                                                    <div class="entry-meta justify-content-start">
+                                                        <a href="#">22 فروردین 1399</a>
+                                                        <span class="meta-separator">|</span>
+                                                        <a href="#">2 دیدگاه</a>
+                                                    </div><!-- End .entry-meta -->
+
+                                                    <h2 class="entry-title">
+                                                        <a href="single.html">{{ blog.title }}</a>
+                                                    </h2><!-- End .entry-title -->
+
+                                                    <div class="entry-cats">
+                                                        <a href="#">سبک زندگی</a>،
+                                                        <a href="#">فروشگاه</a>
+                                                    </div><!-- End .entry-cats -->
+                                                </div><!-- End .entry-body -->
+                                            </article>
+                                        </div>
+                                        {% endfor %}
+                                    </div>
+                                </div>
+                                <div class="owl-nav disabled">
+                                    <button type="button" role="presentation" class="owl-prev"><i
+                                            class="icon-angle-left"></i></button>
+                                    <button type="button" role="presentation" class="owl-next"><i
+                                            class="icon-angle-right"></i></button>
+                                </div>
+                                <div class="owl-dots">
+                                    <button role="button" class="owl-dot active"><span></span></button>
+                                    <button role="button" class="owl-dot"><span></span></button>
+                                </div>
+                            </div>
+                        </div>
+
+
+                        <div class="comments" id="comments-area">
+                            <h3 class="title">{{ comments_count }} دیدگاه</h3>
+                            <input type="hidden" value="" id="parent-id">
+                            <ul>
+                                {% for comment in comments %}
+                                    <li>
+                                        <div class="comment">
+                                            <figure class="comment-media">
+                                                <a href="#">
+                                                    <img src="{{ comment.user.avatar.url }}"
+                                                         alt="{{ comment.user }}">
+                                                </a>
+                                            </figure>
+
+                                            <div class="comment-body">
+                                                <a style="cursor: pointer;" onclick="replyComment({{ comment.id }})"
+                                                   class="comment-reply">پاسخ</a>
+                                                <div class="comment-user">
+                                                    <h4><a href="#">{{ comment.user }}</a></h4>
+                                                    <span class="comment-date">{{ comment.create_date | timesince }} قبل</span>
+                                                </div>
+                                                <div class="comment-content">
+                                                    <p>{{ comment.comment_text }}</p>
+                                                </div>
+                                            </div>
+                                        </div>
+                                        <ul>
+                                            {% for reply in comment.comment_set.all %}
+                                                <li>
+                                                    <div class="comment">
+                                                        <figure class="comment-media">
+                                                            <a href="#">
+                                                                <img src="{{ reply.user.avatar.url }}"
+                                                                     alt="{{ reply.user }}">
+                                                            </a>
+                                                        </figure>
+
+                                                        <div class="comment-body">
+                                                            <div class="comment-user">
+                                                                <h4><a href="#">{{ reply.user }}</a></h4>
+                                                                <span class="comment-date">{{ reply.create_date | get_persian_date }}</span>
+                                                            </div>
+
+                                                            <div class="comment-content">
+                                                                <p>{{ reply.comment_text }}</p>
+                                                            </div>
+                                                        </div>
+                                                    </div>
+                                                </li>
+                                            {% endfor %}
+                                        </ul>
+                                    </li>
+                                {% endfor %}
+                            </ul>
+                        </div>
+
+                        {% if request.user.is_authenticated %}
+                            <div class="reply">
+                                <div class="heading">
+                                    <h3 class="title">ارسال یک دیدگاه</h3>
+                                </div>
+                                <form action="#">
+                                    <label for="reply-message" class="sr-only">دیدگاه</label>
+                                    <textarea name="reply-message" id="reply-message" cols="30" rows="4"
+                                              class="form-control" required="" placeholder="دیدگاه شما *"></textarea>
+
+                                    <a onclick="addBlogComment({{ object.id }})"
+                                       class="btn btn-outline-primary-2 float-right">
+                                        <span id="text-area">ارسال دیدگاه</span>
+                                        <i class="icon-long-arrow-left"></i>
+                                    </a>
+                                </form>
+                            </div>
+                        {% else %}
+                            <div class="alert alert-info">
+                                <p style="color: white">برای ارسال دیدگاه <a style="color: black"
+                                                                             href="{% url 'user_login_url' %}">وارد
+                                    سایت</a> شوید</p>
+                            </div>
+                        {% endif %}
+                    </div>
+                    <aside class="col-lg-3">
+                        <div class="sidebar">
+                            <div class="widget widget-search">
+                                <h3 class="widget-title">جستجو</h3><!-- End .widget-title -->
+
+                                <form action="#">
+                                    <label for="ws" class="sr-only">جستجوی اخبار</label>
+                                    <input type="search" class="form-control" name="ws" id="ws"
+                                           placeholder="جستجوی خبر مورد نظر" required="">
+                                    <button type="submit" class="btn"><i class="icon-search"></i><span class="sr-only">جستجو</span>
+                                    </button>
+                                </form>
+                            </div><!-- End .widget -->
+
+                            <div class="widget widget-cats">
+                                <h3 class="widget-title">دسته بندی ها</h3><!-- End .widget-title -->
+
+                                <ul>
+                                    <li><a href="#">سبد زندگی<span>3</span></a></li>
+                                    <li><a href="#">خرید<span>3</span></a></li>
+                                    <li><a href="#">مد<span>1</span></a></li>
+                                    <li><a href="#">سفر<span>3</span></a></li>
+                                    <li><a href="#">سرگرمی<span>2</span></a></li>
+                                </ul>
+                            </div><!-- End .widget -->
+
+                            <div class="widget">
+                                <h3 class="widget-title">محبوب ترین اخبار</h3><!-- End .widget-title -->
+
+                                <ul class="posts-list">
+                                    <li>
+                                        <figure>
+                                            <a href="#">
+                                                <img src="../../../static/images/blog/sidebar/post-1.jpg" alt="post">
+                                            </a>
+                                        </figure>
+
+                                        <div>
+                                            <span>22 فروردین 1399</span>
+                                            <h4><a href="#">لورم ایپسوم متن ساختگی با تولید سادگی</a></h4>
+                                        </div>
+                                    </li>
+                                    <li>
+                                        <figure>
+                                            <a href="#">
+                                                <img src="../../../static/images/blog/sidebar/post-2.jpg" alt="post">
+                                            </a>
+                                        </figure>
+
+                                        <div>
+                                            <span>19 فروردین 1399</span>
+                                            <h4><a href="#">لورم ایپسوم متن ساختگی</a></h4>
+                                        </div>
+                                    </li>
+                                    <li>
+                                        <figure>
+                                            <a href="#">
+                                                <img src="../../../static/images/blog/sidebar/post-3.jpg" alt="post">
+                                            </a>
+                                        </figure>
+
+                                        <div>
+                                            <span>12 فروردین 1399</span>
+                                            <h4><a href="#">لورم ایپسوم متن ساختگی با تولید سادگی نامفهوم</a></h4>
+                                        </div>
+                                    </li>
+                                    <li>
+                                        <figure>
+                                            <a href="#">
+                                                <img src="../../../static/images/blog/sidebar/post-4.jpg" alt="post">
+                                            </a>
+                                        </figure>
+
+                                        <div>
+                                            <span>25 فروردین 1399</span>
+                                            <h4><a href="#">لورم ایپسوم متن ساختگی با تولید سادگی نامفهوم</a></h4>
+                                        </div>
+                                    </li>
+                                </ul><!-- End .posts-list -->
+                            </div><!-- End .widget -->
+
+                            <div class="widget widget-banner-sidebar">
+                                <div class="banner-sidebar-title">قسمت تبلیغات 280 در 280</div>
+                                <!-- End .ad-title -->
+
+                                <div class="banner-sidebar banner-overlay">
+                                    <a href="#">
+                                        <img src="../../../static/images/blog/sidebar/banner.jpg" alt="بنر">
+                                    </a>
+                                </div><!-- End .banner-ad -->
+                            </div><!-- End .widget -->
+
+                            <div class="widget">
+                                <h3 class="widget-title">برچسب ها</h3><!-- End .widget-title -->
+
+                                <div class="tagcloud">
+                                    {% for tag in tags %}
+                                        <a href="#">{{ tag }}</a>
+                                    {% endfor %}
+
+                                </div><!-- End .tagcloud -->
+                            </div><!-- End .widget -->
+
+                            <div class="widget widget-text">
+                                <h3 class="widget-title">درباره بخش اخبار</h3><!-- End .widget-title -->
+
+                                <div class="widget-text-content">
+                                    <p>لورم ایپسوم متن ساختگی با تولید سادگی نامفهوم، لورم ایپسوم متن ساختگی با
+                                        تولید سادگی نامفهوم لورم ایپسوم متن ساختگی با لورم ایپسوم متن ساختگی با
+                                        تولید سادگی نامفهوم</p>
+                                </div><!-- End .widget-text-content -->
+                            </div><!-- End .widget -->
+                        </div><!-- End .sidebar -->
+                    </aside><!-- End .col-lg-3 -->
+                </div><!-- End .row -->
+            </div><!-- End .container -->
+        </div><!-- End .page-content -->
+    </main>
+{% endblock %}

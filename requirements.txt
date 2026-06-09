@@ -1,0 +1,13 @@
+django
+django_render_partial
+django-ckeditor
+sorl-thumbnail
+django-jalali-date
+requests
+pillow
+numpy
+rapidfuzz
+torob-integration
+openai
+playwright
+python-dotenv

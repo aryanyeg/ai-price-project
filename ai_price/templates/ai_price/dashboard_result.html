@@ -1,0 +1,799 @@
+<!doctype html>
+<html lang="fa" dir="rtl">
+<head>
+  {% load static %}
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width,initial-scale=1" />
+  <title>داشبورد قیمت — تورُب + AI</title>
+
+  <!-- Fonts -->
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Vazirmatn:wght@300;400;500;600;700;800&display=swap" rel="stylesheet">
+
+  <!-- Charts -->
+  <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.0/dist/chart.umd.min.js"></script>
+
+  <style>
+    :root {
+      /* Palette: Emerald Green & Slate Gray */
+      --primary: #10b981;       /* Emerald 500 */
+      --primary-dark: #059669;  /* Emerald 600 */
+      --primary-light: #d1fae5; /* Emerald 100 */
+
+      --bg-app: #f8fafc;        /* Slate 50 */
+      --bg-card: #ffffff;
+
+      --text-main: #0f172a;     /* Slate 900 */
+      --text-muted: #64748b;    /* Slate 500 */
+
+      --border: #e2e8f0;        /* Slate 200 */
+      --shadow-sm: 0 1px 3px rgba(0,0,0,0.05);
+      --shadow-md: 0 4px 6px -1px rgba(0,0,0,0.05), 0 2px 4px -1px rgba(0,0,0,0.03);
+
+      --radius-lg: 16px;
+      --radius-md: 12px;
+      --radius-sm: 8px;
+    }
+
+    * { box-sizing: border-box; }
+
+    body {
+      margin: 0;
+      font-family: 'Vazirmatn', system-ui, -apple-system, sans-serif;
+      background-color: var(--bg-app);
+      color: var(--text-main);
+      line-height: 1.6;
+      height: 100vh;
+      display: flex;
+      flex-direction: column;
+    }
+
+    /* --- Animations --- */
+    @keyframes fadeIn { from { opacity: 0; transform: translateY(10px); } to { opacity: 1; transform: translateY(0); } }
+    .fade-in { animation: fadeIn 0.4s ease-out forwards; }
+
+    /* --- Layout --- */
+    .app {
+      max-width: 1400px;
+      width: 100%;
+      margin: 0 auto;
+      padding: 24px;
+      flex: 1;
+    }
+
+    /* --- Header --- */
+    header.top {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      margin-bottom: 24px;
+      background: var(--bg-card);
+      padding: 16px 24px;
+      border-radius: var(--radius-lg);
+      border: 1px solid var(--border);
+      box-shadow: var(--shadow-sm);
+    }
+
+    .brand { display: flex; align-items: center; gap: 16px; }
+    .logo-box {
+      width: 48px; height: 48px;
+      background: linear-gradient(135deg, var(--primary), var(--primary-dark));
+      color: white;
+      border-radius: var(--radius-md);
+      display: grid;
+      place-items: center;
+      font-weight: 800;
+      font-size: 20px;
+      box-shadow: 0 4px 12px rgba(16, 185, 129, 0.3);
+    }
+    .brand h1 { margin: 0; font-size: 18px; font-weight: 700; color: var(--text-main); }
+    .brand p { margin: 0; font-size: 13px; color: var(--text-muted); }
+
+    /* --- Buttons --- */
+    .btn {
+      padding: 10px 16px;
+      border-radius: var(--radius-sm);
+      border: none;
+      cursor: pointer;
+      font-family: inherit;
+      font-weight: 600;
+      font-size: 13px;
+      transition: all 0.2s;
+      display: inline-flex; align-items: center; justify-content: center; gap: 8px;
+    }
+    .btn-primary {
+      background: var(--primary);
+      color: white;
+      box-shadow: 0 2px 5px rgba(16, 185, 129, 0.25);
+    }
+    .btn-primary:hover { background: var(--primary-dark); transform: translateY(-1px); }
+
+    .btn-secondary {
+      background: white;
+      border: 1px solid var(--border);
+      color: var(--text-muted);
+    }
+    .btn-secondary:hover { border-color: var(--text-muted); color: var(--text-main); }
+
+    .btn-text { background: transparent; color: var(--primary); padding: 0; }
+    .btn-text:hover { text-decoration: underline; }
+
+    /* --- Grid System --- */
+    .grid-layout {
+      display: grid;
+      grid-template-columns: 320px 1fr 340px; /* Precise widths */
+      gap: 24px;
+      align-items: start;
+    }
+    @media (max-width: 1200px) { .grid-layout { grid-template-columns: 1fr 1fr; } }
+    @media (max-width: 900px) { .grid-layout { grid-template-columns: 1fr; } }
+
+    /* --- Cards --- */
+    .card {
+      background: var(--bg-card);
+      border: 1px solid var(--border);
+      border-radius: var(--radius-lg);
+      padding: 20px;
+      box-shadow: var(--shadow-sm);
+      margin-bottom: 24px;
+      position: relative;
+    }
+    .card:last-child { margin-bottom: 0; }
+    .card-header { display: flex; justify-content: space-between; align-items: center; margin-bottom: 16px; }
+    .card-title { margin: 0; font-size: 16px; font-weight: 700; color: var(--text-main); }
+    .card-subtitle { margin: 4px 0 0; font-size: 12px; color: var(--text-muted); }
+
+    /* --- Product Info (Left) --- */
+    .product-hero { text-align: center; display: flex; flex-direction: column; align-items: center; }
+    .product-img-placeholder {
+      width: 80px; height: 80px;
+      border-radius: var(--radius-md);
+      background: #f1f5f9;
+      color: var(--text-muted);
+      display: grid;
+      place-items: center;
+      font-weight: 700;
+      margin-bottom: 12px;
+    }
+    .badge {
+      display: inline-block; padding: 4px 10px; border-radius: 99px;
+      background: #f1f5f9; color: var(--text-muted);
+      font-size: 11px; font-weight: 600;
+    }
+
+    /* --- KPIs Grid --- */
+    .kpi-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; }
+    .kpi-box {
+      padding: 12px; border-radius: var(--radius-md);
+      background: #f8fafc; border: 1px solid #f1f5f9;
+      text-align: center;
+    }
+    .kpi-box.main { background: var(--primary-light); border-color: var(--primary-light); color: var(--primary-dark); }
+    .kpi-label { font-size: 11px; color: var(--text-muted); margin-bottom: 4px; }
+    .kpi-value { font-size: 15px; font-weight: 800; }
+    .kpi-box.main .kpi-label { color: var(--primary-dark); opacity: 0.8; }
+
+    /* --- Star Rating (Polished) --- */
+    .rating-section {
+      background: #fff;
+      border: 1px dashed var(--border);
+      border-radius: var(--radius-md);
+      padding: 16px;
+      text-align: center;
+      transition: border-color 0.2s;
+    }
+    .rating-section:hover { border-color: var(--primary); }
+
+    .star-row {
+      display: flex; flex-direction: row-reverse; justify-content: center;
+      gap: 6px; margin: 8px 0;
+    }
+    /* SVG Star Styling */
+    .star-icon {
+      width: 28px; height: 28px;
+      fill: #e2e8f0; /* Default Gray */
+      cursor: pointer;
+      transition: transform 0.2s, fill 0.2s;
+    }
+    /* Hover Effects */
+    .star-row:hover .star-icon { fill: #e2e8f0; } /* Reset */
+    .star-row .star-icon:hover,
+    .star-row .star-icon:hover ~ .star-icon {
+      fill: #fbbf24; /* Amber 400 */
+      transform: scale(1.15);
+    }
+    /* Selected State */
+    .star-row.has-selection .star-icon.selected,
+    .star-row.has-selection .star-icon.selected ~ .star-icon {
+      fill: #fbbf24;
+    }
+    .rating-status { font-size: 12px; font-weight: 500; min-height: 20px; color: var(--text-muted); }
+
+    /* --- Chat / Policy --- */
+    .chat-box {
+      background: #f8fafc; border-radius: var(--radius-md);
+      border: 1px solid var(--border);
+      height: 220px; overflow-y: auto;
+      padding: 12px;
+      display: flex; flex-direction: column; gap: 10px;
+    }
+    .msg { padding: 10px 14px; border-radius: 12px; font-size: 13px; max-width: 85%; line-height: 1.5; }
+    .msg.user { align-self: flex-end; background: var(--text-main); color: white; border-bottom-left-radius: 2px; }
+    .msg.ai { align-self: flex-start; background: white; border: 1px solid var(--border); color: var(--text-main); border-bottom-right-radius: 2px; }
+
+    .policy-input {
+      width: 100%; height: 80px; margin-top: 12px;
+      border: 1px solid var(--border); border-radius: var(--radius-md);
+      padding: 12px; font-family: inherit; font-size: 13px;
+      outline: none; resize: none;
+      transition: border-color 0.2s, box-shadow 0.2s;
+    }
+    .policy-input:focus { border-color: var(--primary); box-shadow: 0 0 0 3px var(--primary-light); }
+
+    /* --- Charts (Middle) --- */
+    .chart-container-lg {
+      position: relative; height: 320px; width: 100%;
+    }
+    .chart-container-sm {
+      position: relative; height: 180px; width: 100%;
+    }
+    .search-group {
+      display: flex; gap: 8px; background: #f8fafc;
+      padding: 4px; border-radius: var(--radius-md); border: 1px solid #e2e8f0;
+    }
+    .search-group input {
+      border: none; background: transparent; padding: 6px 12px;
+      outline: none; flex: 1; font-family: inherit; font-size: 13px;
+    }
+
+    /* --- Sellers (Right) --- */
+    .seller-item {
+      display: flex; align-items: center; justify-content: space-between;
+      padding: 12px 0; border-bottom: 1px solid #f1f5f9;
+    }
+    .seller-item:last-child { border-bottom: none; }
+    .seller-info { display: flex; align-items: center; gap: 10px; }
+    .seller-avatar {
+      width: 36px; height: 36px; border-radius: 8px;
+      background: #eff6ff; color: #3b82f6;
+      display: grid; place-items: center; font-weight: 700; font-size: 14px;
+    }
+    .seller-details h4 { margin: 0; font-size: 13px; font-weight: 700; }
+    .seller-details span { font-size: 11px; color: var(--text-muted); }
+
+    .seller-action { text-align: left; }
+    .price-tag { font-weight: 700; font-size: 14px; color: var(--text-main); }
+    .visit-link {
+      font-size: 11px; color: var(--primary); font-weight: 600; text-decoration: none;
+      display: inline-flex; align-items: center; gap: 4px;
+    }
+
+    /* --- Loader --- */
+    #loading-overlay {
+      position: fixed; inset: 0; z-index: 9999;
+      background: rgba(255,255,255,0.85); backdrop-filter: blur(4px);
+      display: flex; flex-direction: column; align-items: center; justify-content: center;
+    }
+    .spinner-ring {
+      width: 40px; height: 40px; border: 4px solid var(--primary-light);
+      border-top-color: var(--primary); border-radius: 50%;
+      animation: spin 0.8s linear infinite;
+    }
+    @keyframes spin { to { transform: rotate(360deg); } }
+
+    /* --- JSON Editor Modal Mode --- */
+    #json-editor {
+      position: fixed; top: 50%; left: 50%; transform: translate(-50%, -50%);
+      width: 90%; max-width: 600px; z-index: 1000;
+      box-shadow: 0 20px 50px rgba(0,0,0,0.2);
+    }
+  </style>
+</head>
+<body>
+  <!-- CSRF -->
+  <form style="display:none">{% csrf_token %}</form>
+
+  <!-- Loading Overlay -->
+  <div id="loading-overlay" style="display:none;">
+    <div class="spinner-ring"></div>
+    <div style="margin-top:16px; font-weight:600; color:var(--text-main);">در حال تحلیل بازار...</div>
+  </div>
+
+  <div class="app fade-in">
+    <!-- Header -->
+    <header class="top">
+      <div class="brand">
+        <div class="logo-box">ق</div>
+        <div>
+          <h1>داشبورد تحلیل هوشمند</h1>
+          <p>موتور قیمت‌گذاری تورُب + AI</p>
+        </div>
+      </div>
+      <div style="display:flex; gap:12px;">
+        <button class="btn btn-secondary" onclick="toggleJsonEditor()">
+          <svg width="16" height="16" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path d="M10 20l4-16m4 4l4 4-4 4M6 16l-4-4 4-4"/></svg>
+          JSON
+        </button>
+        <button class="btn btn-primary" onclick="downloadPNG()">
+          <svg width="16" height="16" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path d="M4 16v1a3 3 0 003 3h10a3 3 0 003-3v-1m-4-4l-4 4m0 0l-4-4m4 4V4"/></svg>
+          دانلود گزارش
+        </button>
+      </div>
+    </header>
+
+    <div class="grid-layout">
+
+      <!-- COLUMN 1: Product & Controls -->
+      <div class="col-left">
+        <!-- Product Card -->
+        <div class="card product-hero">
+          <div class="product-img-placeholder" id="product-image">تصویر</div>
+          <h2 id="product-title" style="margin:0; font-size:16px; font-weight:700;">—</h2>
+          <div style="margin-top:6px; font-size:12px; color:var(--text-muted);">
+            شناسه: <span id="prk" style="font-family:monospace; background:#f1f5f9; padding:2px 6px; border-radius:4px;">—</span>
+          </div>
+          <div class="badge" id="last-checked" style="margin-top:12px;">بروزرسانی: —</div>
+        </div>
+
+        <!-- KPIs -->
+        <div class="card">
+          <div class="card-header">
+            <h3 class="card-title">شاخص‌های کلیدی</h3>
+          </div>
+          <div class="kpi-grid">
+            <div class="kpi-box">
+              <div class="kpi-label">میانه بازار</div>
+              <div class="kpi-value" id="kpi-median">—</div>
+            </div>
+            <div class="kpi-box main">
+              <div class="kpi-label">پیشنهاد هوشمند</div>
+              <div class="kpi-value" id="kpi-suggested" style="font-size:17px;">—</div>
+            </div>
+            <div class="kpi-box">
+              <div class="kpi-label">کف قیمت</div>
+              <div class="kpi-value" id="kpi-lowest">—</div>
+            </div>
+            <div class="kpi-box">
+              <div class="kpi-label">سقف قیمت</div>
+              <div class="kpi-value" id="kpi-highest">—</div>
+            </div>
+          </div>
+          <div style="margin-top:16px; border-top:1px solid var(--border); padding-top:12px; display:flex; justify-content:space-between; align-items:center;">
+             <small class="muted">آنالیز <span id="offers-count">0</span> فروشگاه</small>
+             <button class="btn-text" style="font-size:12px;" onclick="copyJSON()">کپی دیتا</button>
+          </div>
+        </div>
+
+        <!-- Star Rating (UX Improved) -->
+        <div class="card">
+            <div style="text-align:center; margin-bottom:10px;">
+                <h3 class="card-title" style="font-size:14px;">کیفیت این تحلیل چطور بود؟</h3>
+                <p class="card-subtitle">بازخورد شما مدل را دقیق‌تر می‌کند</p>
+            </div>
+
+            <div class="rating-section">
+                <!-- SVG Stars -->
+                <div class="star-row" id="star-wrapper">
+                    <!-- Values 5 to 1 (reversed in CSS) -->
+                    <svg class="star-icon" data-val="5" onclick="submitRating(5)" viewBox="0 0 24 24"><path d="M12 17.27L18.18 21l-1.64-7.03L22 9.24l-7.19-.61L12 2 9.19 8.63 2 9.24l5.46 4.73L5.82 21z"/></svg>
+                    <svg class="star-icon" data-val="4" onclick="submitRating(4)" viewBox="0 0 24 24"><path d="M12 17.27L18.18 21l-1.64-7.03L22 9.24l-7.19-.61L12 2 9.19 8.63 2 9.24l5.46 4.73L5.82 21z"/></svg>
+                    <svg class="star-icon" data-val="3" onclick="submitRating(3)" viewBox="0 0 24 24"><path d="M12 17.27L18.18 21l-1.64-7.03L22 9.24l-7.19-.61L12 2 9.19 8.63 2 9.24l5.46 4.73L5.82 21z"/></svg>
+                    <svg class="star-icon" data-val="2" onclick="submitRating(2)" viewBox="0 0 24 24"><path d="M12 17.27L18.18 21l-1.64-7.03L22 9.24l-7.19-.61L12 2 9.19 8.63 2 9.24l5.46 4.73L5.82 21z"/></svg>
+                    <svg class="star-icon" data-val="1" onclick="submitRating(1)" viewBox="0 0 24 24"><path d="M12 17.27L18.18 21l-1.64-7.03L22 9.24l-7.19-.61L12 2 9.19 8.63 2 9.24l5.46 4.73L5.82 21z"/></svg>
+                </div>
+                <div id="rating-msg" class="rating-status">امتیاز دهید</div>
+            </div>
+        </div>
+      </div>
+
+      <!-- COLUMN 2: Charts & Conversation -->
+      <div>
+        <!-- Main Chart -->
+        <div class="card">
+          <div class="card-header">
+            <div>
+              <h3 class="card-title">روند قیمت</h3>
+              <p class="card-subtitle">تغییرات زمانی قیمت در بازار</p>
+            </div>
+            <div class="search-group" style="width:200px">
+               <input id="query-input" placeholder="تحلیل جدید..." />
+               <button class="btn-text" onclick="runNewQuery()">➜</button>
+            </div>
+          </div>
+          <div class="chart-container-lg">
+            <canvas id="priceChart"></canvas>
+          </div>
+        </div>
+
+        <!-- Histogram -->
+        <div class="card">
+          <div class="card-header">
+             <h3 class="card-title">توزیع قیمت‌ها</h3>
+          </div>
+          <div class="chart-container-sm">
+             <canvas id="histChart"></canvas>
+          </div>
+        </div>
+
+        <!-- AI Policy Chat -->
+        <div class="card" id="ai-conversation-card">
+           <div class="card-header">
+             <div>
+               <h3 class="card-title">دستیار هوشمند</h3>
+               <p class="card-subtitle">تنظیم استراتژی قیمت‌گذاری</p>
+             </div>
+             <button class="btn btn-secondary" style="padding:4px 8px; font-size:11px;" id="resetConvBtn">پاکسازی</button>
+           </div>
+
+           <div id="conversation" class="chat-box">
+             <!-- Messages go here -->
+             <div class="msg ai" style="display:none" id="welcome-msg">سلام! من آماده‌ام قیمت پیشنهادی را بر اساس سیاست‌های فروش شما (گارانتی، ارسال رایگان و...) تغییر دهم.</div>
+           </div>
+
+           <textarea id="user-policy-input" class="policy-input" placeholder="مثال: من ارسال رایگان دارم، پس قیمت را کمی بالاتر ببر..."></textarea>
+
+           <div style="margin-top:12px; text-align:left;">
+              <button id="sendPolicyBtn" class="btn btn-primary" style="width:100%">اعمال سیاست جدید</button>
+           </div>
+        </div>
+      </div>
+
+      <!-- COLUMN 3: Sellers & Explanations -->
+      <div>
+        <!-- AI Insight Box -->
+        <div class="card" style="background: linear-gradient(180deg, #fff, #f0fdf4); border-color:#bbf7d0;">
+           <h3 class="card-title" style="color:var(--primary-dark)">تحلیل هوش مصنوعی</h3>
+           <p id="ai-short" style="margin:12px 0; font-weight:600; font-size:14px; line-height:1.6">—</p>
+
+           <details>
+             <summary style="cursor:pointer; font-size:12px; color:var(--text-muted);">توضیحات تکمیلی</summary>
+             <div id="ai-detailed" style="margin-top:10px; font-size:13px; color:#334155; line-height:1.7"></div>
+           </details>
+        </div>
+
+        <!-- Sellers List -->
+        <div class="card">
+           <div class="card-header">
+             <h3 class="card-title">فروشندگان برتر</h3>
+             <span class="badge">Top 5</span>
+           </div>
+           <div id="sellers">
+             <!-- JS fills this -->
+           </div>
+        </div>
+
+        <!-- Action List -->
+        <div class="card">
+           <h3 class="card-title" style="margin-bottom:12px;">پیشنهادات عملیاتی</h3>
+           <ul id="action-list" style="margin:0; padding-right:20px; font-size:13px; color:var(--text-muted); line-height:1.8"></ul>
+        </div>
+      </div>
+
+    </div> <!-- End Grid -->
+
+    <!-- Hidden Editor -->
+    <div id="json-editor" class="card" style="display:none;">
+      <div class="card-header">
+         <h3>ویرایشگر JSON</h3>
+         <button class="btn-text" onclick="toggleJsonEditor()">بستن</button>
+      </div>
+      <textarea id="json-input" style="width:100%; height:300px; padding:10px; border:1px solid var(--border); border-radius:8px; font-family:monospace; direction:ltr;"></textarea>
+      <div style="margin-top:12px; text-align:right;">
+         <button class="btn btn-primary" onclick="applyJSON()">اعمال تغییرات</button>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    // --- Configuration ---
+    const API_URL = "{% url 'api_analyze_product' %}";
+    const REVISE_API_URL = "{% url 'api_revise_product' %}";
+    const FEEDBACK_API_URL = "{% url 'api_feedback_product' %}";
+
+    // --- State ---
+    let priceChart = null;
+    let histChart = null;
+    window._lastRenderedOut = null;
+
+    // --- Helpers ---
+    const overlay = document.getElementById('loading-overlay');
+    function showLoading(){ overlay.style.display = 'flex'; }
+    function hideLoading(){ overlay.style.display = 'none'; }
+
+    const fmt = (n) => (n===null||n===undefined) ? '—' : n.toLocaleString('fa-IR');
+    const money = (n) => (n||0).toLocaleString('fa-IR') + ' تومان';
+    const getCookie = (name) => {
+        const v = document.cookie.match('(^|;)\\s*' + name + '\\s*=\\s*([^;]+)');
+        return v ? v.pop() : '';
+    };
+
+    // --- Core Rendering ---
+    function renderFromData(out){
+      hideLoading();
+      window._lastRenderedOut = out;
+      try { localStorage.setItem('last_out', JSON.stringify(out)); } catch(e){}
+
+      if(!out || out.status === 'ERROR') {
+         alert(out ? out.reason : 'خطای نامشخص');
+         return;
+      }
+
+      // Reset UI
+      resetStars();
+      document.getElementById('welcome-msg').style.display = 'block';
+
+      // 1. Header Info
+      document.getElementById('product-title').textContent = out.chosen_title || out.query || '—';
+      document.getElementById('prk').textContent = out.prk || out.search_id || '-';
+      document.getElementById('last-checked').textContent = out.last_checked_utc ? new Date(out.last_checked_utc).toLocaleTimeString('fa-IR') : 'همین الان';
+
+      // 2. KPIs
+      document.getElementById('kpi-median').textContent = fmt(out.data_median);
+      document.getElementById('kpi-suggested').textContent = fmt(out.suggested_price);
+      document.getElementById('kpi-lowest').textContent = fmt(out.lowest?.price);
+      document.getElementById('kpi-highest').textContent = fmt(out.highest?.price);
+      document.getElementById('offers-count').textContent = out.offers_analyzed_count || 0;
+
+      // 3. AI Text
+      document.getElementById('ai-short').textContent = out.suggestion?.ai_short_reason || 'تحلیلی در دسترس نیست';
+      const detContainer = document.getElementById('ai-detailed');
+      detContainer.innerHTML = '';
+      (out.suggestion?.ai_detailed_explanation || []).forEach(txt => {
+          const p = document.createElement('div');
+          p.style.marginBottom = "8px";
+          p.innerHTML = `• ${txt}`;
+          detContainer.appendChild(p);
+      });
+
+      // 4. Charts
+      updateCharts(out);
+
+      // 5. Sellers List
+      const list = document.getElementById('sellers');
+      list.innerHTML = '';
+      (out.recommended_sellers || []).slice(0, 5).forEach(s => {
+         const div = document.createElement('div');
+         div.className = 'seller-item';
+         div.innerHTML = `
+           <div class="seller-info">
+             <div class="seller-avatar">${(s.market||s.seller||'F')[0]}</div>
+             <div class="seller-details">
+               <h4>${s.market || s.seller}</h4>
+               <span>امتیاز: ${s.trust_score||'-'} | بروز: ${s.recency_days||0} روز پیش</span>
+             </div>
+           </div>
+           <div class="seller-action">
+             <div class="price-tag">${money(s.price)}</div>
+             ${ s.meta?.page_url ? `<a href="${s.meta.page_url}" target="_blank" class="visit-link">مشاهده خرید &larr;</a>` : '' }
+           </div>
+         `;
+         list.appendChild(div);
+      });
+
+      // 6. Action List
+      const actionList = document.getElementById('action-list');
+      actionList.innerHTML = '';
+      (out.suggestion?.ai_detailed_explanation || []).slice(0,3).forEach(txt => {
+          const li = document.createElement('li');
+          li.textContent = txt;
+          actionList.appendChild(li);
+      });
+
+      // Editor fill
+      document.getElementById('json-input').value = JSON.stringify(out, null, 2);
+    }
+
+    // --- Chart Logic ---
+    function updateCharts(out) {
+        // Price Chart
+        const ctx1 = document.getElementById('priceChart').getContext('2d');
+        if(priceChart) priceChart.destroy();
+
+        const series = buildPriceSeries(out);
+        priceChart = new Chart(ctx1, {
+            type: 'line',
+            data: { labels: series.labels, datasets: series.datasets },
+            options: {
+                responsive: true, maintainAspectRatio: false,
+                interaction: { mode: 'index', intersect: false },
+                plugins: { legend: { display: true, position: 'top', labels: { font: { family: 'Vazirmatn' } } } },
+                scales: {
+                    x: { grid: { display: false }, ticks: { font: { family: 'Vazirmatn' } } },
+                    y: { border: { dash: [4, 4] }, grid: { color: '#f1f5f9' }, ticks: { callback: v => v.toLocaleString('fa-IR'), font: { family: 'Vazirmatn' } } }
+                }
+            }
+        });
+
+        // Histogram
+        const ctx2 = document.getElementById('histChart').getContext('2d');
+        if(histChart) histChart.destroy();
+
+        const hist = buildHistogram(out);
+        histChart = new Chart(ctx2, {
+            type: 'bar',
+            data: {
+                labels: hist.labels,
+                datasets: [{
+                    label: 'تعداد',
+                    data: hist.counts,
+                    backgroundColor: '#10b981',
+                    borderRadius: 4
+                }]
+            },
+            options: {
+                responsive: true, maintainAspectRatio: false,
+                plugins: { legend: { display: false } },
+                scales: {
+                   x: { grid: { display: false }, ticks: { font: { family: 'Vazirmatn', size: 10 } } },
+                   y: { ticks: { stepSize: 1 } }
+                }
+            }
+        });
+    }
+
+    // --- Chart Data Parsers ---
+    function buildPriceSeries(out) {
+        // (Same logic as before, just ensuring color palette matches theme)
+        const pcs = out.price_chart_summary;
+        // ... simplified for brevity, assume structure matches ...
+        // If complex structure:
+        if(pcs && Object.keys(pcs).length > 0 && (pcs[Object.keys(pcs)[0]].entries || []).length > 0) {
+            // Time based logic
+            const firstKey = Object.keys(pcs)[0];
+            const entries = pcs[firstKey].entries || [];
+            const labels = entries.map(e => e.label || e.date);
+            const datasets = Object.keys(pcs).map((k, i) => ({
+                label: k,
+                data: (pcs[k].entries || []).map(e => e.val),
+                borderColor: i===0 ? '#10b981' : '#cbd5e1',
+                backgroundColor: i===0 ? 'rgba(16, 185, 129, 0.1)' : 'transparent',
+                fill: i===0, tension: 0.3, pointRadius: 3
+            }));
+            return { labels, datasets };
+        }
+        // Fallback
+        const sellers = (out.recommended_sellers || []).filter(s => s.price);
+        return {
+            labels: sellers.map(s => s.market || s.seller),
+            datasets: [{
+                label: 'قیمت فروشگاه‌ها',
+                data: sellers.map(s => s.price),
+                borderColor: '#10b981', backgroundColor: '#10b981',
+                type: 'bar', barThickness: 20, borderRadius: 4
+            }]
+        };
+    }
+
+    function buildHistogram(out) {
+        const prices = (out.recommended_sellers || []).map(s => s.price).filter(p => p > 0);
+        if(!prices.length) return { labels: [], counts: [] };
+        const min = Math.min(...prices), max = Math.max(...prices);
+        const buckets = 6;
+        const bw = (max - min) / buckets || 1000;
+        const counts = new Array(buckets).fill(0);
+        const labels = [];
+        for(let i=0; i<buckets; i++) labels.push(((min + i*bw)/1000000).toFixed(1) + 'M');
+        prices.forEach(p => {
+            const idx = Math.min(buckets-1, Math.floor((p - min) / bw));
+            counts[idx]++;
+        });
+        return { labels, counts };
+    }
+
+    // --- API Calls ---
+    async function fetchAnalysis(query, prk=null) {
+        showLoading();
+        try {
+            let url = `${API_URL}?`;
+            url += prk ? `prk=${encodeURIComponent(prk)}` : `query=${encodeURIComponent(query)}`;
+            const resp = await fetch(url);
+            if(!resp.ok) throw await resp.json();
+            const data = await resp.json();
+            renderFromData(data);
+        } catch(e) {
+            hideLoading();
+            alert('خطا: ' + (e.reason || e.message || e));
+        }
+    }
+
+    function runNewQuery() {
+        const q = document.getElementById('query-input').value.trim();
+        if(q) fetchAnalysis(q);
+    }
+
+    // --- Star Rating Logic ---
+    function resetStars() {
+        document.getElementById('star-wrapper').classList.remove('has-selection');
+        document.querySelectorAll('.star-icon').forEach(s => s.classList.remove('selected'));
+        const msg = document.getElementById('rating-msg');
+        msg.textContent = 'امتیاز دهید';
+        msg.style.color = 'var(--text-muted)';
+    }
+
+    async function submitRating(score) {
+        if(!window._lastRenderedOut) return alert("هنوز داده‌ای برای امتیازدهی نیست.");
+
+        // UI Update
+        const wrapper = document.getElementById('star-wrapper');
+        wrapper.classList.add('has-selection');
+        document.querySelectorAll('.star-icon').forEach(s => {
+            s.classList.toggle('selected', parseInt(s.dataset.val) <= score);
+        });
+        const msg = document.getElementById('rating-msg');
+        msg.textContent = 'در حال ثبت...';
+
+        // API Call
+        try {
+            const resp = await fetch(FEEDBACK_API_URL, {
+                method: 'POST',
+                headers: { 'Content-Type': 'application/json', 'X-CSRFToken': getCookie('csrftoken') },
+                body: JSON.stringify({ score, ai_data: window._lastRenderedOut })
+            });
+            const res = await resp.json();
+            msg.textContent = (res.status === 'OK' || res.status === 'IGNORED') ? 'نظر شما ثبت شد ✓' : 'خطا در ثبت';
+            msg.style.color = (res.status === 'OK' || res.status === 'IGNORED') ? 'var(--primary)' : 'red';
+        } catch(e) {
+            msg.textContent = 'خطا در ارتباط';
+        }
+    }
+
+    // --- Chat Logic ---
+    async function sendPolicyToAI() {
+        const prompt = document.getElementById('user-policy-input').value.trim();
+        if(!prompt) return alert('متن خالی است');
+        if(!window._lastRenderedOut) return alert('داده‌ای موجود نیست');
+
+        addChatBubble('user', prompt);
+        document.getElementById('user-policy-input').value = '';
+        showLoading();
+
+        try {
+            const resp = await fetch(REVISE_API_URL, {
+                method: 'POST',
+                headers: { 'Content-Type': 'application/json', 'X-CSRFToken': getCookie('csrftoken') },
+                body: JSON.stringify({ current_out: window._lastRenderedOut, user_prompt: prompt })
+            });
+            if(!resp.ok) throw await resp.json();
+            const newOut = await resp.json();
+
+            addChatBubble('ai', newOut.suggestion?.ai_short_reason || 'انجام شد.');
+            renderFromData(newOut); // Update dashboard
+        } catch(e) {
+            hideLoading();
+            addChatBubble('ai', 'خطا: ' + (e.reason || 'Server Error'));
+        }
+    }
+
+    function addChatBubble(role, text) {
+        const box = document.getElementById('conversation');
+        const d = document.createElement('div');
+        d.className = `msg ${role}`;
+        d.textContent = text;
+        box.appendChild(d);
+        box.scrollTop = box.scrollHeight;
+    }
+
+    document.getElementById('sendPolicyBtn').onclick = sendPolicyToAI;
+    document.getElementById('resetConvBtn').onclick = () => { document.getElementById('conversation').innerHTML = ''; };
+
+    // --- Init ---
+    function toggleJsonEditor() {
+        const el = document.getElementById('json-editor');
+        el.style.display = el.style.display==='none'?'block':'none';
+    }
+    function copyJSON() {
+        navigator.clipboard.writeText(document.getElementById('json-input').value).then(()=>alert('کپی شد'));
+    }
+    function downloadPNG() { window.print(); }
+
+    // Check URL params
+    window.addEventListener('DOMContentLoaded', () => {
+        const p = new URLSearchParams(location.search);
+        if(p.get('query') || p.get('prk')) fetchAnalysis(p.get('query'), p.get('prk'));
+        else if(localStorage.getItem('last_out')) renderFromData(JSON.parse(localStorage.getItem('last_out')));
+        else fetchAnalysis('Iphone 13'); // Demo default
+    });
+  </script>
+</body>
+</html>

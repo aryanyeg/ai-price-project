@@ -1,0 +1,271 @@
+<!doctype html>
+<html lang="fa" dir="rtl">
+<head>
+  {% load static %}
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width,initial-scale=1" />
+  <title>پنل ادمین — وارد کردن نام محصول</title>
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Vazirmatn:wght@300;400;600;700;900&display=swap" rel="stylesheet">
+  <style>
+    :root{
+      --accent: #61ab00;
+      --bg: #ffffff;
+      --muted: #667085;
+      --glass: rgba(97,171,0,0.06);
+      --radius: 14px;
+      --card-pad: 18px;
+      font-family: 'Vazirmatn', system-ui, -apple-system, 'Segoe UI', Roboto, 'Helvetica Neue', Arial;
+      color-scheme: light;
+    }
+    html,body{height:100%;}
+    body{
+      margin:0; background: linear-gradient(180deg, #fbfff8 0%, #f7fff4 100%);
+      -webkit-font-smoothing:antialiased; -moz-osx-font-smoothing:grayscale;
+      display:flex; align-items:center; justify-content:center; padding:28px; box-sizing:border-box;
+    }
+    .container{
+      width:100%; max-width:980px; background:var(--bg); border-radius:20px; box-shadow:0 12px 40px rgba(18,33,64,0.08); overflow:hidden; display:grid; grid-template-columns: 420px 1fr;
+    }
+    @media (max-width:900px){ .container{grid-template-columns:1fr;} }
+    .panel-left{padding:28px; border-left: 6px solid var(--accent); background: linear-gradient(180deg, rgba(97,171,0,0.03), transparent);}
+    .brand{display:flex; gap:12px; align-items:center; margin-bottom:8px}
+    .logo{width:52px;height:52px;border-radius:12px;background:linear-gradient(135deg,var(--accent), #4e8800); display:flex;align-items:center;justify-content:center;color:white;font-weight:700;box-shadow:0 6px 18px rgba(97,171,0,0.16)}
+    h1{font-size:18px;margin:0 0 6px 0}
+    p.lead{margin:0;color:var(--muted);font-size:13px}
+    .card{background:linear-gradient(180deg, #fff 0%, #fbfffb 100%); border-radius:12px; padding:16px; margin-top:20px; box-shadow:0 8px 20px rgba(16,24,40,0.04)}
+    .form-row{display:flex; gap:10px; align-items:center}
+    @media (max-width:600px){ .form-row{flex-direction:column; align-items:stretch;} }
+    input[type=text]{flex:1; padding:14px 16px; font-size:15px; border-radius:10px; border:1px solid #e6f0d9; outline:none; background: #fbfff8}
+    input[type=text]:focus{box-shadow:0 6px 18px rgba(97,171,0,0.12); border-color:var(--accent)}
+    .btn{display:inline-flex; align-items:center; gap:8px; padding:12px 16px; border-radius:10px; font-weight:600; cursor:pointer; border:none}
+    .btn-primary{background:var(--accent); color:white; box-shadow:0 8px 18px rgba(97,171,0,0.18)}
+    .btn-ghost{background:transparent; border:1px solid #e8f4df; color:var(--accent)}
+    .small{font-size:13px}
+    .help{margin-top:12px;color:var(--muted);font-size:13px}
+    .chips{display:flex;flex-wrap:wrap; gap:8px;margin-top:14px}
+    .chip{background:var(--glass); color:var(--accent); padding:8px 12px; border-radius:999px; font-weight:600; cursor:pointer; border:1px solid rgba(97,171,0,0.06)}
+    .recent{margin-top:18px}
+    .recent h4{margin:0 0 8px 0;font-size:13px}
+    .recent-list{display:flex;flex-direction:column;gap:8px}
+    .recent-item{display:flex;align-items:center;justify-content:space-between;padding:10px;border-radius:10px;background:#fff; border:1px solid #f0f4ef}
+    .recent-item .meta{display:flex;gap:8px;align-items:center}
+    .recent-item button{background:transparent;border:none;color:var(--accent);cursor:pointer}
+    .panel-right{padding:28px}
+    .preview-title{display:flex;align-items:center;justify-content:space-between}
+    .preview-card{margin-top:14px;padding:18px;border-radius:14px;background:linear-gradient(180deg,#fff,#fcfff8); box-shadow:0 14px 40px rgba(12,30,80,0.04)}
+    .preview-empty{display:flex;flex-direction:column;align-items:center;justify-content:center;padding:40px;color:var(--muted)}
+    .preview-quick{display:grid;grid-template-columns:repeat(2,1fr);gap:12px;margin-top:12px}
+    @media (max-width:600px){ .preview-quick{grid-template-columns:1fr} }
+    .kbd{background:#fafcf8;border-radius:8px;padding:6px 8px;font-weight:700;color:var(--accent);border:1px solid rgba(97,171,0,0.06)}
+    footer{padding:14px;text-align:center;color:var(--muted);font-size:13px}
+    .muted{color:var(--muted);font-size:13px}
+    .fade-in{animation:fadeIn .45s ease both}
+    @keyframes fadeIn{from{opacity:0; transform:translateY(6px)} to{opacity:1; transform:none}}
+    /* Simple shake animation for validation */
+    @keyframes shake {0%, 100% {transform: translateX(0);} 25% {transform: translateX(-5px);} 75% {transform: translateX(5px);}}
+    .shake {animation: shake 0.4s ease-in-out;}
+  </style>
+</head>
+<body>
+  <!-- hidden form to ensure CSRF cookie is set -->
+  <form style="display:none">{% csrf_token %}</form>
+
+  <div class="container fade-in" role="application">
+    <div class="panel-left">
+      <div class="brand">
+        <div class="logo">AI</div>
+        <div>
+          <h1>ابزار قیمت‌گذاری هوشمند</h1>
+          <p class="lead">ورود نام محصول یا PRK — تحلیل بازار با Torob + هوش مصنوعی</p>
+        </div>
+      </div>
+
+      <div class="card" aria-labelledby="input-label">
+        <label id="input-label" class="small">محصول یا شناسه (PRK)</label>
+        <div class="form-row" style="margin-top:10px;">
+          <input id="productInput" type="text" placeholder="مثال: گوشی آیفون 17 پرو مکس | حافظه 512 گیگابایت" aria-label="نام محصول یا prk">
+          <button id="runBtn" class="btn btn-primary" title="اجرای آنالیز (Enter)">
+            <svg width="18" height="18" viewBox="0 0 24 24" fill="none" aria-hidden="true"><path d="M3 12h14M12 5l7 7-7 7" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg>
+            اجرای آنالیز
+          </button>
+        </div>
+
+        <div style="display:flex;gap:8px;margin-top:12px;align-items:center;">
+          <button id="clearBtn" class="btn btn-ghost small">پاک کردن</button>
+          <button id="previewBtn" class="btn small" style="background:#f8fff4;border-radius:10px">پیش‌نمایش</button>
+          <div style="margin-left:auto;display:flex;gap:8px;align-items:center"><span class="kbd">Enter</span><span class="muted">برای ارسال</span></div>
+        </div>
+
+        <p class="help">می‌توانید نام کامل محصول را وارد کنید یا شناسه PRK را پیست کنید. (تاریخچه‌ی جستجوها ذخیره می‌شود)</p>
+
+        <div class="chips" id="presets">
+          <div class="chip">AirPods Pro 2</div>
+          <div class="chip">iPhone 13 CH</div>
+          <div class="chip">تل‌ویزیون ال جی 65 اینچ</div>
+          <div class="chip">لپ‌تاپ VivoBook X1504VA</div>
+        </div>
+
+        <div class="recent">
+          <h4>جستجوهای اخیر</h4>
+          <div class="recent-list" id="recentList">
+            <!-- populated by JS -->
+          </div>
+        </div>
+      </div>
+
+      <footer>
+        نسخه‌ی آزمایشی — Torob + OpenAI • ساخته شده برای ادغام با Django
+      </footer>
+    </div>
+
+    <div class="panel-right">
+      <div class="preview-title">
+        <div>
+          <h3 style="margin:0">پیش‌نمایش آنی</h3>
+          <p class="muted" style="margin:4px 0 0 0">مشخصات سریع محصول و نتیجه‌ای که بعد از آنالیز مشاهده خواهید کرد.</p>
+        </div>
+        <div style="display:flex;gap:8px;align-items:center">
+          <button id="copyBtn" class="btn" title="کپی عبارت" style="background:transparent;border:1px solid #eef7e6">کپی</button>
+          <button id="openBtn" class="btn btn-primary" title="باز کردن داشبورد" style="padding:10px 12px">باز کردن داشبورد</button>
+        </div>
+      </div>
+
+      <div class="preview-card" id="previewCard">
+        <div class="preview-empty" id="previewEmpty">
+          <svg width="76" height="76" viewBox="0 0 24 24" fill="none" aria-hidden="true"><path d="M3 12h14M12 5l7 7-7 7" stroke="#b6dca3" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></svg>
+          <div style="height:12px"></div>
+          <div style="font-weight:700">هیچ متنی وارد نشده</div>
+          <div class="muted" style="margin-top:6px">نام محصول را وارد کنید تا پیش‌نمایش سریع ببینید.</div>
+        </div>
+
+        <div id="previewContent" style="display:none">
+          <div style="display:flex;gap:12px;align-items:center">
+            <div style="width:84px;height:84px;border-radius:10px;background:linear-gradient(135deg,var(--accent),#4e8800);display:flex;align-items:center;justify-content:center;color:#fff;font-weight:700">IMG</div>
+            <div>
+              <div id="previewTitle" style="font-weight:800;font-size:16px">عنوان محصول</div>
+              <div id="previewMeta" class="muted" style="margin-top:6px">اطلاعات خلاصه — تعداد پیشنهاد: 0</div>
+            </div>
+          </div>
+
+          <div class="preview-quick" style="margin-top:14px">
+            <div style="padding:12px;border-radius:10px;background:#fff;border:1px solid #f2f7ea">
+              <div class="small muted">قیمت میانه</div>
+              <div style="font-weight:800;margin-top:6px" id="previewMedian">—</div>
+            </div>
+            <div style="padding:12px;border-radius:10px;background:#fff;border:1px solid #f2f7ea">
+              <div class="small muted">قیمت پیشنهادی</div>
+              <div style="font-weight:800;margin-top:6px" id="previewSuggested">—</div>
+            </div>
+            <div style="padding:12px;border-radius:10px;background:#fff;border:1px solid #f2f7ea">
+              <div class="small muted">کمترین</div>
+              <div style="font-weight:800;margin-top:6px" id="previewLow">—</div>
+            </div>
+            <div style="padding:12px;border-radius:10px;background:#fff;border:1px solid #f2f7ea">
+              <div class="small muted">بالاترین</div>
+              <div style="font-weight:800;margin-top:6px" id="previewHigh">—</div>
+            </div>
+          </div>
+
+          <div style="margin-top:12px;display:flex;gap:8px;align-items:center">
+            <div class="muted small">نمونه فروشگاه‌های پیشنهادی:</div>
+            <div id="previewSellers"></div>
+          </div>
+        </div>
+      </div>
+
+      <div style="margin-top:18px">
+        <h4 style="margin:0">نکات سریع</h4>
+        <ul class="muted" style="margin-top:8px;padding-left:18px">
+          <li>برای بهترین نتیجه، نام کامل محصول یا PRK را وارد کنید.</li>
+          <li>پس از ارسال، به داشبورد منتقل می‌شوید تا جزئیات کامل را ببینید.</li>
+          <li>می‌توانید از نمونه‌ها یا تاریخچه برای سرعت استفاده کنید.</li>
+        </ul>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    // Elements
+    const input = document.getElementById('productInput');
+    const runBtn = document.getElementById('runBtn');
+    const clearBtn = document.getElementById('clearBtn');
+    const previewBtn = document.getElementById('previewBtn');
+    const recentList = document.getElementById('recentList');
+    const previewEmpty = document.getElementById('previewEmpty');
+    const previewContent = document.getElementById('previewContent');
+    const previewTitle = document.getElementById('previewTitle');
+    const previewMeta = document.getElementById('previewMeta');
+    const copyBtn = document.getElementById('copyBtn');
+    const openBtn = document.getElementById('openBtn');
+
+    // LocalStorage Key
+    const RECENT_KEY = 'ai_torob_recent_queries_v1';
+
+    function getRecent(){ try{ return JSON.parse(localStorage.getItem(RECENT_KEY) || '[]'); }catch(e){return []} }
+    function setRecent(list){ localStorage.setItem(RECENT_KEY, JSON.stringify(list.slice(0,8))); }
+
+    function renderRecent(){
+      const list = getRecent();
+      recentList.innerHTML = '';
+      if(!list.length){ recentList.innerHTML = '<div class="muted">تاکنون جستجویی ذخیره نشده</div>'; return; }
+      list.forEach((q, idx)=>{
+        const div = document.createElement('div'); div.className='recent-item';
+        const meta = document.createElement('div'); meta.className='meta';
+        meta.innerHTML = `<div style="font-weight:700">${escapeHtml(q)}</div><div class='muted' style='font-size:12px'></div>`;
+        const actions = document.createElement('div');
+        actions.innerHTML = `<button aria-label='load'>بارگذاری</button> <button aria-label='del' style='color:#c33'>حذف</button>`;
+        div.appendChild(meta); div.appendChild(actions);
+        recentList.appendChild(div);
+        actions.children[0].addEventListener('click', ()=>{ input.value = q; updatePreview(); });
+        actions.children[1].addEventListener('click', ()=>{ const arr = getRecent(); arr.splice(idx,1); setRecent(arr); renderRecent(); });
+      });
+    }
+
+    function addRecent(q){ if(!q) return; const arr = getRecent(); arr.unshift(q); const uniq = Array.from(new Set(arr)); setRecent(uniq); renderRecent(); }
+
+    Array.from(document.querySelectorAll('.chip')).forEach(el=> el.addEventListener('click', e=>{ input.value = el.textContent; updatePreview(); }));
+
+    function escapeHtml(s){ return (s+'').replace(/[&<>\"']/g, function(c){return {'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;','\'':'&#39;'}[c];}); }
+
+    function updatePreview(){
+      const v = input.value.trim();
+      if(!v){ previewEmpty.style.display='flex'; previewContent.style.display='none'; return; }
+      previewEmpty.style.display='none'; previewContent.style.display='block';
+      previewTitle.textContent = v.length>80? v.slice(0,80)+'…': v;
+      previewMeta.textContent = 'آماده برای تحلیل';
+    }
+
+    // MAIN RUN FUNCTION
+    function run(){
+      const v = input.value.trim();
+      if(!v){
+        input.focus(); input.classList.add('shake');
+        setTimeout(()=>input.classList.remove('shake'),400);
+        return;
+      }
+
+      addRecent(v);
+      runBtn.textContent = 'در حال انتقال...';
+      runBtn.disabled = true;
+
+      // Construct URL for Django
+      const baseUrl = "{% url 'dashboard_result_url' %}";
+      const url = baseUrl + '?query=' + encodeURIComponent(v);
+      window.location.href = url;
+    }
+
+    clearBtn.addEventListener('click', ()=>{ input.value=''; updatePreview(); runBtn.disabled=false; runBtn.textContent='اجرای آنالیز' });
+    previewBtn.addEventListener('click', ()=> updatePreview());
+    runBtn.addEventListener('click', ()=> run());
+    input.addEventListener('keydown', (e)=>{ if(e.key==='Enter'){ e.preventDefault(); run(); } });
+    copyBtn.addEventListener('click', ()=>{ const v = input.value.trim(); if(!v) return; navigator.clipboard.writeText(v).then(()=>{ copyBtn.textContent='کپی شد'; setTimeout(()=>copyBtn.textContent='کپی',1200); }); });
+    openBtn.addEventListener('click', ()=>{ run(); });
+
+    // Init
+    renderRecent();
+    updatePreview();
+  </script>
+
+</body>
+</html>

@@ -1,0 +1,25 @@
+{% extends 'shared/base.html' %}
+{% load poll_extras %}
+{% block title %}سبد خرید{% endblock %}
+{% block app_content %}
+    <main class="main">
+        <div class="page-header text-center" style="background-image: url('../../../static/images/page-header-bg.jpg')">
+            <div class="container">
+                <h1 class="page-title">سبد خرید<span>فروشگاه</span></h1>
+            </div><!-- End .container -->
+        </div><!-- End .page-header -->
+        <nav aria-label="breadcrumb" class="breadcrumb-nav">
+            <div class="container">
+                <ol class="breadcrumb">
+                    <li class="breadcrumb-item"><a href="index-1.html">خانه</a></li>
+                    <li class="breadcrumb-item"><a href="#">فروشگاه</a></li>
+                    <li class="breadcrumb-item active" aria-current="page">سبد خرید</li>
+                </ol>
+            </div>
+        </nav>
+
+        <div class="page-content" id="my_test">
+            {% include 'order/component/cart_component.html' %}
+        </div>
+    </main>
+{% endblock %}

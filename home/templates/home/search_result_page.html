@@ -1,0 +1,18 @@
+{% extends 'shared/base.html' %}
+{% block title %}نتایج جستجوی شما{% endblock %}
+{% block app_content %}
+    <div class="container m-5">
+        <div class="row m-5">
+            {% for i in object_list %}
+                <div class="card m-3" style="width: 18rem;">
+                    <img src="{{ i.image.url }}" class="card-img-top m-2" alt="...">
+                    <div class="card-body">
+                        <h5 class="card-title">{{ i.name }}</h5>
+                        <p class="card-text">{{ i.short_description | safe | truncatewords:10 }}</p>
+                        <a href="{{ i.get_absolute_url }}" class="btn btn-primary">مشاهده جزئیات</a>
+                    </div>
+                </div>
+            {% endfor %}
+        </div>
+    </div>
+{% endblock %}

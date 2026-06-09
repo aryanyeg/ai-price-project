@@ -1,0 +1,235 @@
+{% load poll_extras %}
+<header class="header header-intro-clearance header-26">
+    <div class="header-top">
+        <div class="container">
+            <div class="header-left">
+                <a href="tel_3A.html#" class="font-weight-normal">
+                    <i class="icon-phone h6 second-primary-color"></i>تلفن تماس : {{ site_settings.phone }}</a>
+            </div>
+            <div class="header-right font-weight-normal">
+                <ul class="top-menu">
+                    <li>
+                        <a href="#">لینک ها</a>
+                        <ul>
+                            <li>
+                                <div class="header-dropdown">
+                                    <a href="#">تومان</a>
+                                    <div class="header-menu">
+                                        <ul>
+                                            <li>
+                                                <a href="#">دلار</a>
+                                            </li>
+                                            <li>
+                                                <a href="#">تومان</a>
+                                            </li>
+                                        </ul>
+                                    </div>
+                                </div>
+                            </li>
+                            <li>
+                                <div class="header-dropdown">
+                                    <a href="#">فارسی</a>
+                                    <div class="header-menu">
+                                        <ul>
+                                            <li><a href="#">انگلیسی</a></li>
+                                            <li><a href="#">فرانسوی</a></li>
+                                            <li><a href="#">ترکی استانبولی</a></li>
+                                        </ul>
+                                    </div>
+                                </div>
+                            </li>
+                            {% if request.user.is_authenticated %}
+                                <li>
+                                    <a href="{% url 'dashboard_url' %}">ناحیه کاربری</a>
+                                </li>
+                            {% else %}
+                                <li>
+                                    <a href="{% url 'user_login_url' %}">ورود</a>
+                                    <a class="mr-2" href="{% url 'user_register_url' %}">ثبت نام</a>
+                                </li>
+                            {% endif %}
+                        </ul>
+                    </li>
+                </ul>
+            </div>
+        </div>
+    </div>
+    <div class="header-middle">
+        <div class="container">
+            <div class="header-left">
+                <button class="mobile-menu-toggler">
+                    <span class="sr-only">فهرست</span>
+                    <i class="icon-bars"></i>
+                </button>
+                <a href="index-1.html" class="logo">
+                    <img src="../../static/images/demos/demo-26/logo.png" alt="Molla Logo" width="105"
+                         height="25">
+                </a>
+            </div>
+            <div class="header-center">
+                <div class="header-search header-search-visible header-search-no-radius">
+                    <a href="#" class="search-toggle" role="button">
+                        <i class="icon-search"></i>
+                    </a>
+                    <form action="{% url 'search_result_url' %}" method="get">
+                        <div class="header-search-wrapper search-wrapper-wide">
+                            <div class="select-custom">
+                                <select id="cat" name="cat">
+                                    <option value="">همه دسته ها</option>
+                                    <option value="1">مد</option>
+                                    <option value="2">- زنانه</option>
+                                    <option value="3">- مردانه</option>
+                                    <option value="5">- مد کودکان</option>
+                                    <option value="6">الکترونیک</option>
+                                    <option value="7">- تلویزیون</option>
+                                    <option value="8">- دوربین ها</option>
+                                    <option value="9">- بازی ها</option>
+                                </select>
+                            </div>
+                            <label for="q" class="sr-only">جستجو</label>
+                            <input type="text" class="form-control" name="q" id="q"
+                                   placeholder="جستجوی محصول ..." required>
+                            <button class="btn btn-primary" type="submit">
+                                <i class="icon-search"></i>
+                            </button>
+                        </div>
+                    </form>
+                </div>
+            </div>
+            <div class="header-right">
+                <div class="header-dropdown-link">
+                    <div class="dropdown compare-dropdown">
+                        <a href="#" class="dropdown-toggle" role="button" data-toggle="dropdown"
+                           aria-haspopup="true" aria-expanded="false" data-display="static">
+                            <div class="icon">
+                                <i class="icon-random"></i>
+                            </div>
+                            <p>مقایسه</p>
+                        </a>
+                    </div>
+
+                    <div class="wishlist">
+                        <a href="wishlist.html" title="لیست محصولات مورد علاقه شما">
+                            <div class="icon">
+                                <i class="icon-heart-o"></i>
+                                <span class="wishlist-count badge">3</span>
+                            </div>
+                            <p>علاقه مندی</p>
+                        </a>
+                    </div>
+                    <!-- End .compare-dropdown -->
+
+                    <div class="dropdown cart-dropdown">
+                        {% if request.user.is_authenticated %}
+                            <a href="#" class="dropdown-toggle" role="button" data-toggle="dropdown"
+                               aria-haspopup="true" aria-expanded="false" data-display="static">
+                                <div class="icon">
+                                    <i class="icon-shopping-cart"></i>
+                                    <span class="cart-count">{{ cart_pr_count }}</span>
+                                </div>
+                                <p>سبد خرید</p>
+                            </a>
+                            <div class="dropdown-menu dropdown-menu-right">
+                                <div class="dropdown-cart-products">
+                                    {% for item in user_orders.orderdetail_set.all %}
+                                        <div class="product">
+                                            <div class="product-cart-details">
+                                                <h4 class="product-title letter-spacing-normal font-size-normal">
+                                                    <a href="{{ item.product.get_absolute_url }}">{{ item.product.name }}</a>
+                                                </h4>
+
+                                                <span class="cart-product-info">
+                                                    <span class="cart-product-qty">{{ item.count }} x </span>
+                                                    {{ item.product.total_price | get_separator_price }}
+                                                </span>
+                                            </div>
+                                            <figure class="product-image-container">
+                                                <a href="product.html" class="product-image">
+                                                    <img src="{{ item.product.image.url }}"
+                                                         alt="{{ item.product.name }}"
+                                                         width="200" height="300">
+                                                </a>
+                                            </figure>
+                                            <a href="#" class="btn-remove" title="حذف محصول">
+                                                <i class="icon-close"></i>
+                                            </a>
+                                        </div>
+                                    {% endfor %}
+                                </div>
+                                <div class="dropdown-cart-total">
+                                    <span>مجموع</span>
+                                    <span class="cart-total-price">{{ user_orders.total_price | get_separator_price }}</span>
+                                </div>
+                                <div class="dropdown-cart-action">
+                                    <a href="{% url 'user_cart_url' %}" class="btn btn-primary">مشاهده سبد خرید</a>
+                                    <a href="checkout.html" class="btn btn-outline-primary-2">
+                                        <span>پرداخت</span>
+                                        <i class="icon-long-arrow-left"></i>
+                                    </a>
+                                </div>
+                            </div>
+                        {% else %}
+                            <a href="#" class="dropdown-toggle" role="button" data-toggle="dropdown"
+                               aria-haspopup="true" aria-expanded="false" data-display="static">
+                                <div class="icon">
+                                    <i class="icon-shopping-cart"></i>
+                                    <span class="cart-count">0</span>
+                                </div>
+                                <p>سبد خرید</p>
+                            </a>
+                            <div class="dropdown-menu dropdown-menu-right">
+                                <div class="dropdown-cart-products text-center">
+                                    <a href="{% url 'user_login_url' %}">وارد سایت شوید</a>
+                                </div>
+                            </div>
+                        {% endif %}
+                    </div>
+
+                </div>
+            </div>
+            <!-- End .header-right -->
+        </div>
+        <!-- End .container -->
+    </div>
+    <!-- End .header-middle -->
+
+    <div class="header-bottom sticky-header">
+        <div class="container">
+            <div class="header-center">
+                <nav class="main-nav">
+                    <ul class="menu sf-arrows">
+                        <li>
+                            <a href="/">صفحه اصلی</a>
+                        </li>
+                        <li>
+                            <a href="{% url 'product_list_url' %}">فروشگاه</a>
+                        </li>
+                        <li>
+                            <a href="{% url 'blog_list_url' %}">مقالات</a>
+                        </li>
+                        <li>
+                            <a href="{% url 'contact_us_url' %}">تماس با ما</a>
+                        </li>
+                        <li>
+                            <a href="">درباره ما</a>
+                        </li>
+                        {% if request.user.is_authenticated %}
+                            <li>
+                                <a href="{% url 'user_cart_url' %}">سبد خرید</a>
+                            </li>
+                            <li>
+                                <a href="{% url 'logout_url' %}">خروج از حساب</a>
+                            </li>
+                        {% endif %}
+                    </ul>
+                </nav>
+            </div>
+            <div class="header-right">
+                <i class="la la-lightbulb-o"></i>
+                <p class="text-dark">خرید تا 30 درصد تخفیف</p>
+            </div>
+        </div>
+        <!-- End .container -->
+    </div>
+    <!-- End .header-bottom -->
+</header>

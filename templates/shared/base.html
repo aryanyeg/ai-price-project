@@ -1,0 +1,14 @@
+{% load render_partial %}
+<!DOCTYPE html>
+<html lang="en" dir="rtl">
+<head>
+    <title>{% block title %}{% endblock %}</title>
+    {% include 'shared/site_styles.html' %}
+</head>
+<body>
+{% render_partial 'home.views.site_header' %}
+{% block app_content %}{% endblock %}
+{% render_partial 'home.views.site_footer' %}
+{% include 'shared/site_scripts.html' %}
+</body>
+</html>
